@@ -30,6 +30,43 @@ describe("BBAN assembly from components", () => {
     expect(bban.branchCode).toBe("601613");
   });
 
+  // A whitespace-only branch code is treated as omitted, so the combined bank and branch
+  // code is still split.
+  it("splits with a whitespace branch code", () => {
+    const bban = BBAN.fromComponents("GB", { bank_code: "NWBK601613", branch_code: "   ", account_code: "31926819" });
+    expect(bban.bankCode).toBe("NWBK");
+    expect(bban.branchCode).toBe("601613");
+  });
+
+  // If a branch code is explicitly provided, an oversized bank code is not split into the
+  // branch code, which would overwrite it, and throws InvalidBankCode instead.
+  it("does not overwrite an explicit branch code", () => {
+    expect(() =>
+      BBAN.fromComponents("GB", { bank_code: "NWBK601613", branch_code: "999999", account_code: "31926819" }),
+    ).toThrow(new InvalidBankCode("Bank code exceeds maximum size 4"));
+  });
+
+  // Passing an oversized bank code alongside an explicit branch code throws
+  // InvalidBankCode even when the branch codes match.
+  it("rejects a matching explicit branch code", () => {
+    expect(() =>
+      BBAN.fromComponents("GB", { bank_code: "NWBK601613", branch_code: "601613", account_code: "31926819" }),
+    ).toThrow(new InvalidBankCode("Bank code exceeds maximum size 4"));
+  });
+
+  // An explicit branch code is not replaced by the trailing part of a combined bank code.
+  it("does not overwrite an explicit branch code in random", () => {
+    const bban = BBAN.random("GB", { values: { bank_code: "NWBK601613", branch_code: "999999" } });
+    expect(bban.bankCode).toBe("NWBK");
+    expect(bban.branchCode).toBe("999999");
+  });
+
+  it("splits a combined bank and branch code in random", () => {
+    const bban = BBAN.random("GB", { values: { bank_code: "NWBK601613" } });
+    expect(bban.bankCode).toBe("NWBK");
+    expect(bban.branchCode).toBe("601613");
+  });
+
   it("computes the national checksum", () => {
     const italian = BBAN.fromComponents("IT", {
       bank_code: "05428",

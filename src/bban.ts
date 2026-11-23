@@ -28,6 +28,22 @@ const _MAX_RANDOM_ATTEMPTS = 200;
 
 type LengthError = new (message: string) => exceptions.SchwiftyException;
 
+function _splitBranchCode(
+  components: Record<Component, string>,
+  ranges: Record<Component, Range>,
+  values: Record<string, string | undefined> | null = null,
+): void {
+  const bankCodeLength = ranges[Component.BANK_CODE].length;
+  const branchCodeLength = ranges[Component.BRANCH_CODE].length;
+
+  const rawBranchCode = values === null ? "" : values[Component.BRANCH_CODE] || "";
+  const bankCode = components[Component.BANK_CODE];
+  if (!clean(rawBranchCode) && bankCode.length === bankCodeLength + branchCodeLength) {
+    components[Component.BRANCH_CODE] = bankCode.slice(bankCodeLength, bankCodeLength + branchCodeLength);
+    components[Component.BANK_CODE] = bankCode.slice(0, bankCodeLength);
+  }
+}
+
 const _LENGTH_ERRORS: Partial<Record<Component, LengthError>> = {
   [Component.BANK_CODE]: exceptions.InvalidBankCode,
   [Component.BRANCH_CODE]: exceptions.InvalidBranchCode,
@@ -225,16 +241,7 @@ export class BBAN extends Base {
       clean(values[component] || "").padStart(ranges[component].length, "0"),
     );
 
-    const bankCodeLength = ranges[Component.BANK_CODE].length;
-    const branchCodeLength = ranges[Component.BRANCH_CODE].length;
-
-    if (components[Component.BANK_CODE].length === bankCodeLength + branchCodeLength) {
-      components[Component.BRANCH_CODE] = components[Component.BANK_CODE].slice(
-        bankCodeLength,
-        bankCodeLength + branchCodeLength,
-      );
-      components[Component.BANK_CODE] = components[Component.BANK_CODE].slice(0, bankCodeLength);
-    }
+    _splitBranchCode(components, ranges, values);
 
     for (const [component, range] of componentEntries(ranges)) {
       if (range.isEmpty) {
@@ -316,13 +323,7 @@ export class BBAN extends Base {
           (getBankValue(bank, component) || spec.defaults[`default_${component}`] || ranges[component].cut(randomBban)),
       );
 
-      const bankCode = components[Component.BANK_CODE];
-      const bankCodeLength = ranges[Component.BANK_CODE].length;
-      const branchCodeLength = ranges[Component.BRANCH_CODE].length;
-
-      if (bankCode.length >= bankCodeLength + branchCodeLength) {
-        components[Component.BRANCH_CODE] = bankCode.slice(bankCodeLength, bankCodeLength + branchCodeLength);
-      }
+      _splitBranchCode(components, ranges, values);
 
       for (const [key, value] of componentEntries(components)) {
         components[key] = value.slice(0, ranges[key].length);
