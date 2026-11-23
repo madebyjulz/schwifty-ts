@@ -63,17 +63,17 @@
     "git-publish": "^2.5.0",
     "oxfmt": "^0.79.0",
     "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2007",
+    "oxlint-tsgolint": "^7.0.2008",
     "tsdown": "^0.23.7",
-    "tsrs": "0.25.0-ts7.1.0-beta",
-    "ultracite": "8.2.1",
-    "vitest": "^5.1.0"
+    "tsrs": "7.1.0-beta.tsrs4",
+    "ultracite": "8.3.1",
+    "vitest": "^5.1.1"
   },
   "engines": {
     "node": ">=22.6",
     "pnpm": ">=12"
   },
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.23.0",
   "schwifty": {
     "upstream": "ca7c1635c316491e550a788807d8f2b7ecae2b03",
     "upstreamTag": "2026.11.4"
