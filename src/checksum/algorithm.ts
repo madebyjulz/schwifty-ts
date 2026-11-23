@@ -59,6 +59,15 @@ export abstract class Algorithm {
   abstract readonly name: string;
   readonly accepts: Component[] = [Component.BANK_CODE, Component.BRANCH_CODE, Component.ACCOUNT_CODE];
 
+  /**
+   * Return the value of `component` from `values`.
+   *
+   * `values` holds the component values in the order of `accepts`.
+   */
+  getComponent(values: string[], component: Component): string {
+    return values[this.accepts.indexOf(component)];
+  }
+
   abstract compute(components: string[]): string;
 
   validate(components: string[], expected: string): boolean {
