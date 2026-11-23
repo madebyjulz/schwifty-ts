@@ -2,6 +2,38 @@
 
 From `2026.11.3` on, releases carry the version of the upstream tag they port; earlier ones used the release-month [CalVer](https://calver.org/) of this package. Each entry names the upstream [schwifty](https://github.com/mdomke/schwifty) revision it was ported from; for the full upstream changelog see the [schwifty changelog](https://github.com/mdomke/schwifty/blob/main/CHANGELOG.rst).
 
+## 2026.11.4 - 2026-11-23
+
+Ports upstream [`2026.11.4`](https://github.com/mdomke/schwifty/commit/ca7c163) (2026-11-23).
+
+**Upgrade notes.** This release changes results that callers may depend on:
+
+- German account codes are now checked for every bank in the registry. Banks whose checksum method was not implemented had their account codes accepted unchecked; invalid ones are now rejected. See the first entry under Added.
+- `BBAN.fromComponents` throws `InvalidBankCode` when an oversized bank code comes with an explicit branch code, instead of overwriting that branch code with the tail of the bank code. See Fixed.
+
+### Added
+
+- German checksum methods `27`, `29`, `30`, `51`, `53`, `56`, `57`, `58`, `59`, `64`, `65`, `66`, `67`, `71`, `74`, `75`, `78`, `81`, `92`, `93`, `94`, `96`, `98`, `A4`, `A5`, `A6`, `A8`, `B1`, `B2`, `B3`, `B5`, `B6`, `B7`, `B8`, `C2`, `C3`, `C5`, `C7`, `C8`, `C9`, `D0`, `D2`, `D6`, `D7`, `E0`, `E3` and `E4`. With these, every German checksum method used by a bank in the registry is implemented. Banks that use them include Norddeutsche Landesbank (`27`, `29`), BBBank (`B3`), TARGOBANK (`57`), apoBank (`A4`), Frankfurter Sparkasse (`96`), Kreissparkasse Köln (`B5`), Hamburg Commercial Bank (`C5`) and Saalesparkasse (`B6`, which like `C0` needs the bank code). The [upstream changelog](https://github.com/mdomke/schwifty/blob/main/CHANGELOG.rst) lists the bank codes of every method.
+- `FallbackVariants`, `SelectedVariant` and `AcceptedRanges` in `src/checksum/germany.ts`: the building blocks that most of the new methods are made of. `FallbackVariants` checks the account code with each variant in turn, `SelectedVariant` lets the account code pick one variant, and `AcceptedRanges` accepts ranges of account codes without a check digit. A variant may take other components than its method, e.g. method `53` inside `B6` gets the bank code while method `20` doesn't. `Algorithm.getComponent` returns a component by name.
+
+### Changed
+
+- German methods that fall back to further variants treat a variant that finds no valid check digit as a rejection and move on to the next variant. As a result, `algorithms["DE:A2"].validate` returns `false` instead of throwing `InvalidBBANChecksum` when its method `04` variant hits a remainder of 1. Validating a BBAN throws `InvalidBBANChecksum` in both cases, as before.
+- Methods `49`, `91`, `A2`, `A3`, `A7`, `C1`, `C0` and `D8` are rebuilt on the new building blocks, with the same results. When generating account codes, fallback methods try every variant instead of only the first one.
+- Development: the dev dependencies are updated, and pnpm 12 is required (`engines`).
+
+### Fixed
+
+- `BBAN.fromComponents` and `BBAN.random` split a combined bank and branch code only when no branch code is given. A whitespace-only branch code counts as not given. `BBAN.fromComponents("GB", { bank_code: "NWBK601613", branch_code: "999999", … })` used to replace the branch code with `601613`; it throws `InvalidBankCode` now, even when the branch codes match. `BBAN.random` keeps an explicit branch code.
+- `getBanksByBic` finds the banks of a BIC given in lowercase, such as `bkauatww` or `bkauatwwxxx`. It used to return an empty list for them, while `getSepaSchemes` already accepted lowercase BICs.
+
+### Deviations from upstream
+
+- Upstream nests the variants of a method in its class, e.g. `Algorithm51.Sachkonten` or `Algorithm98.Variant1`. TypeScript has no nested classes, so they are top-level classes named after their path, e.g. `Algorithm51Sachkonten` and `Algorithm98Variant1`, as `Algorithm91Variant1` already was.
+- `AcceptedRanges.ranges` and `contains` are instance members instead of class members, because TypeScript has no abstract static members. Ranges are half-open `[start, end)` pairs instead of Python `range` objects.
+- The customer number positions of method `93` are a module function instead of a static method of `Algorithm93`, so that its variants, which are defined before it, can use them.
+- Not applicable: upstream generates random BBANs with `rstr.Xeger` to support rstr 4. This port generates them from the regex itself and has no rstr dependency.
+
 ## 2026.11.3 - 2026-11-17
 
 Ports upstream [`2026.11.1`](https://github.com/mdomke/schwifty/commit/68f07ac) (2026-11-12), [`2026.11.2`](https://github.com/mdomke/schwifty/commit/a9be090) (2026-11-13) and [`2026.11.3`](https://github.com/mdomke/schwifty/commit/379011f) (2026-11-17). From this release on, the version is the one of the ported upstream tag, so `2026.11.1` and `2026.11.2` are skipped. TypeScript-only changes ship with the next port.

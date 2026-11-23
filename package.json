@@ -1,6 +1,6 @@
 {
   "name": "@madebyjulz/schwifty-ts",
-  "version": "2026.11.3",
+  "version": "2026.11.4",
   "description": "IBAN and BIC validation, generation and bank lookup. A 1:1 TypeScript port of the Python schwifty package.",
   "keywords": [
     "bank",
@@ -75,7 +75,7 @@
   },
   "packageManager": "pnpm@12.21.0",
   "schwifty": {
-    "upstream": "379011f1c984765d67ba61b2933c0b4fa5437619",
-    "upstreamTag": "2026.11.3"
+    "upstream": "ca7c1635c316491e550a788807d8f2b7ecae2b03",
+    "upstreamTag": "2026.11.4"
   }
 }
