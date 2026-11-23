@@ -215,9 +215,13 @@ export function getBanksByCode(countryCode: string, bankCode: string): Bank[] {
  */
 export function getBanksByBic(bic: string): Bank[] {
   // Only the registry of the BIC's own country is searched. Banks are indexed by the canonical
-  // form of their BIC, so that e.g. REVOGB21 and REVOGB21XXX find the same banks.
+  // form of their BIC, so that e.g. REVOGB21 and REVOGB21XXX find the same banks. Uppercase
+  // first: canonicalBic checks the branch suffix case-sensitively, so lowercase input must be
+  // normalized the same way getSepaSchemes does it.
   return (
-    _getCountryBanks(bic.slice(BIC_COUNTRY_START, BIC_COUNTRY_END).toUpperCase()).byBic.get(canonicalBic(bic)) ?? []
+    _getCountryBanks(bic.slice(BIC_COUNTRY_START, BIC_COUNTRY_END).toUpperCase()).byBic.get(
+      canonicalBic(bic.toUpperCase()),
+    ) ?? []
   );
 }
 

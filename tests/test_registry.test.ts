@@ -90,4 +90,28 @@ describe("bank and IBAN registry", () => {
   it.each(["138", "154", "529", "539", "900"])("skips the unassigned Belgian bank code %s", (bankCode) => {
     expect(registry.getBanksByCode("BE", bankCode)).toStrictEqual([]);
   });
+
+  // BKAUATWW is an 8-character BIC present in both the bank registry and the SCL directory.
+  const knownBic = "BKAUATWW";
+  const unknownBic = "ZZZZZZZZ";
+
+  it.each([knownBic, knownBic.toLowerCase(), `${knownBic}XXX`, `${knownBic}XXX`.toLowerCase()])(
+    "normalizes the case and branch of %s in the BIC helpers",
+    (bic) => {
+      const expectedBanks = registry.getBanksByBic(knownBic);
+      const expectedSchemes = registry.getSepaSchemes(knownBic);
+      expect(expectedBanks.length).toBeGreaterThan(0);
+      expect(expectedSchemes).not.toBeNull();
+      expect(registry.getBanksByBic(bic)).toStrictEqual(expectedBanks);
+      expect(registry.getSepaSchemes(bic)).toStrictEqual(expectedSchemes);
+    },
+  );
+
+  it.each([unknownBic, unknownBic.toLowerCase(), `${unknownBic}XXX`, `${unknownBic}XXX`.toLowerCase()])(
+    "finds nothing for the unknown BIC %s in the BIC helpers",
+    (bic) => {
+      expect(registry.getBanksByBic(bic)).toStrictEqual([]);
+      expect(registry.getSepaSchemes(bic)).toBeNull();
+    },
+  );
 });
